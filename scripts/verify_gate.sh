@@ -47,17 +47,20 @@ if [ -f "pyproject.toml" ]; then
   if [ -d ".venv" ]; then
     .venv/bin/pytest
   elif command -v uv >/dev/null 2>&1; then
-    uv run pytest
+    uv run --extra dev pytest
   fi
 fi
 
 if [ -f "pnpm-workspace.yaml" ] || [ -f "web/package.json" ]; then
   echo "==> [6/6] Running TypeScript/Web build & tests..."
   if [ -f "pnpm-workspace.yaml" ]; then
-    pnpm -r test --if-present
+    pnpm -r --if-present test
     pnpm -r build
   elif [ -f "web/package.json" ]; then
-    pnpm --dir web test --if-present
+    if [ ! -d "web/node_modules" ]; then
+      pnpm --dir web install --frozen-lockfile
+    fi
+    pnpm --dir web --if-present test
     pnpm --dir web build
   fi
 fi
