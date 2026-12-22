@@ -41,6 +41,7 @@ node_modules/
 /web/dist/
 /packages/*/dist/
 .turbo/
+*.tsbuildinfo
 
 # OS & Secrets
 .DS_Store
