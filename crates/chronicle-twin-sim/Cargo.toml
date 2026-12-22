@@ -1,0 +1,22 @@
+[package]
+name = "chronicle-twin-sim"
+description = "Zero-allocation 3-arm CRN twin order-book stepper with wire-latency ring and bilateral QR-Hawkes-SSM reference engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+readme = "../../README.md"
+keywords = ["lob", "simulation", "counterfactual", "hawkes", "microstructure"]
+categories = ["finance", "simulation"]
+
+[dependencies]
+chronicle-core.workspace = true
+chronicle-mbo-ingest.workspace = true
+rayon.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+
+[lints.rust]
+missing_docs = "warn"

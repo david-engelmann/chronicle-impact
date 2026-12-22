@@ -1,0 +1,26 @@
+[package]
+name = "chronicle-py"
+description = "PyO3 0.30 + pyo3-arrow 0.21 zero-copy Python bindings for chronicle-impact"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+name = "chronicle_impact_native"
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = []
+extension-module = ["pyo3/extension-module"]
+
+[dependencies]
+arrow.workspace = true
+chronicle-mbo-ingest.workspace = true
+chronicle-twin-sim.workspace = true
+pyo3.workspace = true
+pyo3-arrow.workspace = true
+serde_json.workspace = true

@@ -1,0 +1,23 @@
+[package]
+name = "chronicle-mbo-ingest"
+description = "Synchronous DBN/MBO ingestion, strict trailing causal normalizers, and chronicle.twin_path.v1 Arrow/Parquet schemas"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+readme = "../../README.md"
+keywords = ["lob", "market-impact", "databento", "arrow", "microstructure"]
+categories = ["finance", "science"]
+
+[dependencies]
+arrow.workspace = true
+dbn.workspace = true
+parquet.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
