@@ -47,7 +47,7 @@ jobs:
           .venv/bin/maturin develop --release
 
       - name: Install pnpm and Node 22
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
           version: 12
       - uses: actions/setup-node@v4

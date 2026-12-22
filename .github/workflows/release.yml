@@ -55,7 +55,7 @@ jobs:
           uv pip install --system maturin twine
           maturin sdist --out dist
           twine check dist/*
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
         with:
           version: 12
       - uses: actions/setup-node@v4
