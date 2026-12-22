@@ -1,0 +1,71 @@
+[build-system]
+requires = ["maturin>=1.10,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "chronicle-impact"
+version = "0.1.0"
+description = "Counterfactual Level-3 Limit Order Book Market-Impact World Model and Sim-to-Truth Execution Policy Regret Arena"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "Apache-2.0" }
+authors = [{ name = "David Engelmann", email = "david.engelmann44@gmail.com" }]
+keywords = ["limit-order-book", "market-impact", "hawkes", "state-space-model", "microstructure", "optimal-execution"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Financial and Insurance Industry",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "numpy>=2.0",
+    "pyarrow>=18.0",
+    "scipy>=1.14",
+    "torch>=2.4",
+]
+
+[project.optional-dependencies]
+dev = [
+    "hypothesis>=6.100",
+    "pytest>=8.0",
+    "ruff>=0.8",
+]
+gpu = [
+    "triton>=3.0; sys_platform == 'linux'",
+]
+
+[project.scripts]
+chronicle-impact = "chronicle_impact.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/david-engelmann/chronicle-impact"
+Repository = "https://github.com/david-engelmann/chronicle-impact"
+Issues = "https://github.com/david-engelmann/chronicle-impact/issues"
+
+[tool.maturin]
+manifest-path = "crates/chronicle-py/Cargo.toml"
+python-source = "python"
+module-name = "chronicle_impact._native"
+features = ["extension-module"]
+bindings = "pyo3"
+include = ["CONTRACT.md", "LICENSE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["python"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["chronicle_impact"]
