@@ -1,6 +1,17 @@
 //! Synchronous Databento DBN/MBO ingestion, strict trailing causal
 //! normalizers (`INV-05`), deterministic `SplitMix64` PRNG, and canonical
 //! `chronicle.twin_path.v1` Apache Arrow / Parquet serialization.
+//!
+//! # Example
+//!
+//! ```
+//! use chronicle_mbo_ingest::{compute_trailing_normalizer, generate_synthetic_day_history};
+//!
+//! let days = generate_synthetic_day_history(25, 8, 42);
+//! let norm = compute_trailing_normalizer(&days, 20, 20).expect("causal normalizer");
+//! assert_eq!(norm.window_start, 0);
+//! assert_eq!(norm.window_end, 20);
+//! ```
 
 #![forbid(unsafe_code)]
 

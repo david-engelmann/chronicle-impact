@@ -292,7 +292,7 @@ checksum = "ef784467fbc73a37a0ef34bd23d372e9bd014e54557cc9485bbbb3f12dcd4f35"
 
 [[package]]
 name = "chronicle-mbo-ingest"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "arrow",
  "dbn",
@@ -303,7 +303,7 @@ dependencies = [
 
 [[package]]
 name = "chronicle-py"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "arrow",
  "chronicle-mbo-ingest",
@@ -315,7 +315,7 @@ dependencies = [
 
 [[package]]
 name = "chronicle-twin-sim"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "chronicle-core",
  "chronicle-mbo-ingest",
