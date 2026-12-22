@@ -18,7 +18,7 @@ rust-version = "1.100"
 chronicle-core = "1.0.0"
 chronicle-mbo-ingest = { version = "0.1.0", path = "crates/chronicle-mbo-ingest" }
 chronicle-twin-sim = { version = "0.1.0", path = "crates/chronicle-twin-sim" }
-dbn = { version = "0.74", default-features = false, features = ["zstd"] }
+dbn = { version = "0.78", default-features = false, features = ["zstd"] }
 arrow = { version = "60.2", default-features = false, features = ["ipc", "ffi"] }
 parquet = { version = "60.2", default-features = false, features = ["arrow", "zstd"] }
 pyo3 = { version = "0.30.1", features = ["abi3-py311"] }

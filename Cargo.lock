@@ -436,9 +436,9 @@ dependencies = [
 
 [[package]]
 name = "dbn"
-version = "0.74.0"
+version = "0.78.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3f40079b45a46eec4a7e96e6c1b9a530528d7878b13b32f47556181537a0ee3b"
+checksum = "03be80e2ab93f1406da6a2d7aecc430593380228c1ee807578e03e700cb6286e"
 dependencies = [
  "csv",
  "dbn-macros",
@@ -453,9 +453,9 @@ dependencies = [
 
 [[package]]
 name = "dbn-macros"
-version = "0.74.0"
+version = "0.78.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "268e6872893e1036475d764ebab29ec3acf021d0dfe7312cc2156c451817f4ae"
+checksum = "6d8f0e1923f5d5eb6d13a1945b7864781d2cf1743540cfd62b5673882f92b19c"
 dependencies = [
  "proc-macro-crate",
  "proc-macro2",
