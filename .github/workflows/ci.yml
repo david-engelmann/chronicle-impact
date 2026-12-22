@@ -39,10 +39,11 @@ jobs:
         with:
           python-version: "3.12"
           enable-cache: true
+          cache-dependency-glob: "pyproject.toml"
 
       - name: Install Python dependencies & build native extension
         run: |
-          uv venv --python 3.12 .venv
+          test -x .venv/bin/python || uv venv --python 3.12 .venv
           uv pip install --python .venv/bin/python maturin numpy scipy pyarrow torch pytest ruff hypothesis twine
           .venv/bin/maturin develop --release
 
