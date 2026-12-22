@@ -1,8 +1,11 @@
 # chronicle-impact
 
 [![CI](https://github.com/david-engelmann/chronicle-impact/actions/workflows/ci.yml/badge.svg)](https://github.com/david-engelmann/chronicle-impact/actions/workflows/ci.yml)
+[![Live Demo](https://img.shields.io/badge/demo-GitHub%20Pages-0ea5e9.svg)](https://david-engelmann.github.io/chronicle-impact/)
+[![crates.io chronicle-mbo-ingest](https://img.shields.io/crates/v/chronicle-mbo-ingest.svg?label=chronicle-mbo-ingest)](https://crates.io/crates/chronicle-mbo-ingest)
+[![crates.io chronicle-twin-sim](https://img.shields.io/crates/v/chronicle-twin-sim.svg?label=chronicle-twin-sim)](https://crates.io/crates/chronicle-twin-sim)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.1.0-0ea5e9.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.1.1-0ea5e9.svg)](CHANGELOG.md)
 
 **Counterfactual Level-3 Limit Order Book Market-Impact World Model & Sim-to-Truth Execution Policy Regret Arena.**
 
@@ -79,6 +82,20 @@ If Homebrew shadows rustup on macOS, prepend `export PATH="$HOME/.cargo/bin:$PAT
 
 > **Hardware & Honesty Note:** All numbers below are measured locally on **Apple Silicon CPU (`arm64`, macOS, no NVIDIA GPU)** using deterministic synthetic fixtures (`seed = 20261222`, `20` warmup days + `25` held-out evaluation days). All NVIDIA H100/A10 throughput metrics and real-market Databento MBO numbers are **pending Databricks validation**.
 
+### Rust Coupled 3-Arm Engine Throughput (`bench_twin_stepper --release`)
+
+Single-threaded Apple Silicon CPU (`arm64`, macOS), `5,000` coupled 3-arm steps (`15,000` arm events) after `100` warmup steps, with `0` steady-state heap allocations verified by `zero_alloc.rs`:
+
+| Metric | Measured Value |
+| :--- | :---: |
+| Elapsed time (`5,000` coupled 3-arm steps) | `5.789 ms` |
+| Coupled 3-arm steps / sec | `863,751` |
+| Order-book arm events / sec | `2,591,252` |
+| Latency per arm event (incl. L1–L10 depth snapshot) | `385.9 ns` |
+| GPU Triton associative scan throughput (H100 / A10) | `pending Databricks validation` |
+
+Reproduce: `cargo run --release -p chronicle-twin-sim --example bench_twin_stepper`
+
 ### ICAIF '26 Claim Ladder (`C1..C5`, `D = 25` held-out days)
 
 | Model | C1 Flow & Drift | C2 Power-Law `R^2` | C3 Vis/Blind | C4 Exponent `delta` (`95% CI`) | C5 Decay `I(2T)/I(T)` | Result |
@@ -113,6 +130,32 @@ If Homebrew shadows rustup on macOS, prepend `export PATH="$HOME/.cargo/bin:$PAT
 - [docs/THEORY.md](docs/THEORY.md) — Derivations, equivariance proof, regret model, competing risks, verified references
 - [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md) — Offline `$0` reproduction steps and Databricks staging
 - [docs/DEVIATIONS.md](docs/DEVIATIONS.md) — Pin verification notes and platform deviations
+
+## Citation
+
+```bibtex
+@software{engelmann2026chronicle_impact,
+  author  = {Engelmann, David},
+  title   = {chronicle-impact: Counterfactual Level-3 Limit Order Book Market-Impact World Model and Sim-to-Truth Execution Policy Regret Arena},
+  year    = {2026},
+  version = {0.1.1},
+  license = {Apache-2.0},
+  url     = {https://github.com/david-engelmann/chronicle-impact}
+}
+```
+
+Benchmark ladder based on:
+
+```bibtex
+@inproceedings{nigmatulin2026lobimpact,
+  title     = {LOB-Impact Benchmark: Emergent Market Impact in Generative Limit Order Book Models},
+  author    = {Nigmatulin, George and Mohl, Valentin and Frey, Sascha and Li, Kang and Marti-Shahandeh, Aramis and Cucuringu, Mihai and Calinescu, Anisoara and Foerster, Jakob and Zohren, Stefan},
+  booktitle = {Proceedings of the 7th ACM International Conference on AI in Finance (ICAIF 2026)},
+  year      = {2026},
+  eprint    = {2610.27100},
+  archivePrefix = {arXiv}
+}
+```
 
 ## License
 

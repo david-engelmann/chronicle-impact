@@ -4,6 +4,19 @@ All notable changes to `chronicle-impact` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.1] - 2026-12-22
+
+### Added
+- **Rust doctests & microbenchmark:** Runnable doctests in `chronicle-mbo-ingest` and `chronicle-twin-sim`, plus release-mode CPU throughput benchmark (`crates/chronicle-twin-sim/examples/bench_twin_stepper.rs`).
+- **Web dashboard polish:** Added `ScheduleProfileChart` comparing calibrated 20-slice child-order weights across `Static Replay`, `Short-Context SSM`, and `QR-Hawkes-SSM` live per policy tab, inline SVG favicon, OpenGraph meta tags, and repository/release/docs footer.
+- **README polish:** Added Live Demo and crates.io badges, measured Rust 3-arm CPU throughput table, and BibTeX citation block.
+- **Test coverage:** Added Vitest assertions for `package_version` and unit-sum normalization across all 12 execution schedules.
+
+### Fixed
+- **Release workflow (`release.yml`):** Replaced `uv pip install --system` (rejected by externally-managed uv Python) with `PyO3/maturin-action@v1` for Linux `manylinux` and macOS `arm64` wheels and `uvx maturin` / `uvx twine check` for sdist validation.
+- **Zero-warning `deny.toml`:** Removed unused `ISC`, `Unicode-DFS-2016`, `Zlib`, and `MPL-2.0` license allowances so `cargo deny check licenses advisories sources` passes with zero warnings.
+- **GitHub Actions majors:** Upgraded `actions/checkout@v7`, `actions/setup-node@v7`, `pnpm/action-setup@v6`, `actions/upload-artifact@v7`, `actions/download-artifact@v8`, and `actions/deploy-pages@v5`.
+
 ## [0.1.0] - 2026-12-22
 
 ### Added
