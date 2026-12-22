@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify-gate:
+    name: verify_gate (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain (1.100.0)
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.100.0"
+          components: rustfmt, clippy
+
+      - name: Cache Cargo registry and target
+        uses: Swatinem/rust-cache@v2
+
+      - name: Install cargo-deny
+        uses: taiki-e/install-action@cargo-deny
+
+      - name: Install uv and Python 3.12
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+          enable-cache: true
+
+      - name: Install Python dependencies & build native extension
+        run: |
+          uv venv --python 3.12 .venv
+          uv pip install --python .venv/bin/python maturin numpy scipy pyarrow torch pytest ruff hypothesis twine
+          .venv/bin/maturin develop --release
+
+      - name: Install pnpm and Node 22
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+
+      - name: Install web dependencies
+        run: pnpm --dir web install --frozen-lockfile || pnpm --dir web install
+
+      - name: Verify no async runtime in core Rust crates
+        run: |
+          if cargo tree -p chronicle-mbo-ingest -p chronicle-twin-sim -e normal | grep -Eq 'tokio|reqwest|hyper'; then
+            echo "FAIL: Forbidden async HTTP/runtime dependency in core crates" >&2
+            exit 1
+          fi
+
+      - name: Run Ruff lint
+        run: .venv/bin/ruff check python tests
+
+      - name: Run full verification gate
+        run: ./scripts/verify_gate.sh

@@ -1,0 +1,52 @@
+# Databricks H100 Serverless Workload Specification (STAGED — DO NOT RUN AUTOMATICALLY)
+# Run ./scripts/verify_gate.sh locally at $0 before any manual Databricks submission.
+# All H100/A10 metrics remain labeled "pending Databricks validation" until executed.
+
+name: chronicle-impact-h100-bench
+version: "0.1.0"
+status: pending_manual_approval
+
+compute:
+  workspace_mode: express_serverless
+  accelerator: H100
+  num_gpus: 1
+  timeout_minutes: 180
+  max_retries: 0
+  env:
+    CHRONICLE_PARANOID_CERTS: "1"
+    CHRONICLE_DEVICE: "cuda"
+    CHRONICLE_DTYPE: "bfloat16"
+    PYTHONHASHSEED: "0"
+
+storage:
+  volume_source: /Volumes/main/chronicle_impact/mbo_shards
+  local_stage_dir: /tmp/chronicle_nvme
+  stage_command: "mkdir -p /tmp/chronicle_nvme && rsync -a --info=progress2 /Volumes/main/chronicle_impact/mbo_shards/ /tmp/chronicle_nvme/"
+  output_volume: /Volumes/main/chronicle_impact/results/v0.1.0
+
+pipeline:
+  - name: verify_local_package
+    command: "python3 -m chronicle_impact.cli info --strict-certs"
+  - name: calibrate_qr_hawkes_ssm
+    command: >
+      python3 -m chronicle_impact.cli benchmark
+      --data-dir /tmp/chronicle_nvme
+      --days 20
+      --seed 20261222
+      --device cuda
+      --out /tmp/chronicle_nvme/icaif26_report.json
+  - name: export_twin_paths_arrow
+    command: >
+      python3 -m chronicle_impact.cli export-arrow
+      --days 20
+      --seed 20261222
+      --out /tmp/chronicle_nvme/twin_paths.arrow
+  - name: archive_results
+    command: "cp /tmp/chronicle_nvme/icaif26_report.json /tmp/chronicle_nvme/twin_paths.arrow /Volumes/main/chronicle_impact/results/v0.1.0/"
+
+guardrails:
+  require_local_gate_verified: true
+  max_timeout_minutes: 240
+  zero_classic_ec2_nodes: true
+  sql_warehouse_max_size: "2X-Small"
+  sql_warehouse_auto_stop_minutes: 1
