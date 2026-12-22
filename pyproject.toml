@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "chronicle-impact"
-version = "0.1.0"
+version = "0.1.1"
 description = "Counterfactual Level-3 Limit Order Book Market-Impact World Model and Sim-to-Truth Execution Policy Regret Arena"
 readme = "README.md"
 requires-python = ">=3.12"

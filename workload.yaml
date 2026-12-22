@@ -3,7 +3,7 @@
 # All H100/A10 metrics remain labeled "pending Databricks validation" until executed.
 
 name: chronicle-impact-h100-bench
-version: "0.1.0"
+version: "0.1.1"
 status: pending_manual_approval
 
 compute:
@@ -22,7 +22,7 @@ storage:
   volume_source: /Volumes/main/chronicle_impact/mbo_shards
   local_stage_dir: /tmp/chronicle_nvme
   stage_command: "mkdir -p /tmp/chronicle_nvme && rsync -a --info=progress2 /Volumes/main/chronicle_impact/mbo_shards/ /tmp/chronicle_nvme/"
-  output_volume: /Volumes/main/chronicle_impact/results/v0.1.0
+  output_volume: /Volumes/main/chronicle_impact/results/v0.1.1
 
 pipeline:
   - name: verify_local_package
@@ -42,7 +42,7 @@ pipeline:
       --seed 20261222
       --out /tmp/chronicle_nvme/twin_paths.arrow
   - name: archive_results
-    command: "cp /tmp/chronicle_nvme/icaif26_report.json /tmp/chronicle_nvme/twin_paths.arrow /Volumes/main/chronicle_impact/results/v0.1.0/"
+    command: "cp /tmp/chronicle_nvme/icaif26_report.json /tmp/chronicle_nvme/twin_paths.arrow /Volumes/main/chronicle_impact/results/v0.1.1/"
 
 guardrails:
   require_local_gate_verified: true
