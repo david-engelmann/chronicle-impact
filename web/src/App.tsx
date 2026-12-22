@@ -1,5 +1,10 @@
 import { useEffect, useState } from "react";
-import { ImpactLawChart, ToxicitySurvivalChart, TwinPathChart } from "./components/Charts";
+import {
+  ImpactLawChart,
+  ScheduleProfileChart,
+  ToxicitySurvivalChart,
+  TwinPathChart,
+} from "./components/Charts";
 import type { ChronicleReport, RegretEntry } from "./types";
 
 const SIM_LABELS: Record<string, string> = {
@@ -196,6 +201,15 @@ export default function App() {
               </tbody>
             </table>
           </div>
+          <div className="schedule-section">
+            <div className="schedule-title">
+              Calibrated {POLICY_LABELS[selectedPolicy] ?? selectedPolicy} Schedule Profile
+            </div>
+            <ScheduleProfileChart
+              policy={selectedPolicy}
+              schedules={report.regret_matrix.schedules}
+            />
+          </div>
         </article>
 
         <article className="panel">
@@ -289,6 +303,41 @@ export default function App() {
           </table>
         </div>
       </section>
+
+      <footer className="footer">
+        <div className="footer-links">
+          <a href="https://github.com/david-engelmann/chronicle-impact" target="_blank" rel="noreferrer">
+            GitHub
+          </a>
+          <a
+            href={`https://github.com/david-engelmann/chronicle-impact/releases/tag/v${report.package_version}`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Release v{report.package_version}
+          </a>
+          <a
+            href="https://github.com/david-engelmann/chronicle-impact/blob/main/CONTRACT.md"
+            target="_blank"
+            rel="noreferrer"
+          >
+            CONTRACT.md
+          </a>
+          <a
+            href="https://github.com/david-engelmann/chronicle-impact/blob/main/docs/THEORY.md"
+            target="_blank"
+            rel="noreferrer"
+          >
+            docs/THEORY.md
+          </a>
+          <a href="https://crates.io/crates/chronicle-twin-sim" target="_blank" rel="noreferrer">
+            crates.io
+          </a>
+        </div>
+        <div className="footer-meta">
+          <code>cargo add chronicle-twin-sim</code> · <code>seed={report.seed}</code> · Apache-2.0
+        </div>
+      </footer>
     </main>
   );
 }

@@ -1,13 +1,13 @@
 {
   "schema_version": "chronicle.report.v1",
-  "package_version": "0.1.0",
+  "package_version": "0.1.1",
   "arrow_schema": "chronicle.twin_path.v1",
   "seed": 20261222,
   "eval_days": 25,
   "hardware_note": "Measured on local synthetic ground-truth fixtures (CPU / Apple Silicon). H100/A10 throughput and real Databento MBO numbers: pending Databricks validation.",
   "native_extension": {
-    "available": false,
-    "reason": "cannot import name '_native' from 'chronicle_impact' (/Users/david/personal/chronicle-impact/python/chronicle_impact/__init__.py)"
+    "available": true,
+    "version": "0.1.0"
   },
   "icaif26_comparison": [
     {

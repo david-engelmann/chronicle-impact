@@ -15,7 +15,7 @@ const MODEL_LABELS: Record<string, string> = {
 export function ImpactLawChart({ reports }: { reports: LadderReport[] }) {
   const width = 560;
   const height = 270;
-  const pad = { top: 20, right: 24, bottom: 42, left: 56 };
+  const pad = { top: 20, right: 24, bottom: 42, left: 66 };
   const iw = width - pad.left - pad.right;
   const ih = height - pad.top - pad.bottom;
 
@@ -281,3 +281,104 @@ export function ToxicitySurvivalChart({
     </svg>
   );
 }
+
+const SCHEDULE_SERIES = [
+  { key: "qr_hawkes_ssm", label: "QR-Hawkes-SSM", color: "#22d3ee" },
+  { key: "short_context_ssm", label: "Short-Context SSM", color: "#f97316" },
+  { key: "static_replay", label: "Static Replay", color: "#94a3b8" },
+] as const;
+
+export function ScheduleProfileChart({
+  policy,
+  schedules,
+}: {
+  policy: string;
+  schedules: Record<string, number[]>;
+}) {
+  const width = 560;
+  const height = 148;
+  const pad = { top: 20, right: 16, bottom: 32, left: 46 };
+  const iw = width - pad.left - pad.right;
+  const ih = height - pad.top - pad.bottom;
+
+  const series = SCHEDULE_SERIES.map((meta) => ({
+    ...meta,
+    weights: schedules[`${meta.key}:${policy}`] ?? [],
+  }));
+  const nSlices = Math.max(...series.map((s) => s.weights.length), 1);
+  const maxW = Math.max(...series.flatMap((s) => s.weights), 0.1) * 1.12;
+
+  const groupW = iw / nSlices;
+  const barW = Math.max(1.8, (groupW - 3) / series.length);
+  const sy = (w: number) => pad.top + (1 - Math.max(0, w) / maxW) * ih;
+
+  return (
+    <svg
+      viewBox={`0 0 ${width} ${height}`}
+      className="chart-svg schedule-svg"
+      role="img"
+      aria-label={`Child-order slice weights for ${policy}`}
+    >
+      {[0, 0.5, 1].map((t) => {
+        const val = maxW * (1 - t);
+        const y = pad.top + t * ih;
+        return (
+          <g key={t}>
+            <line x1={pad.left} y1={y} x2={width - pad.right} y2={y} className="grid-line" />
+            <text x={pad.left - 6} y={y + 3} textAnchor="end" className="axis-tick">
+              {(val * 100).toFixed(0)}%
+            </text>
+          </g>
+        );
+      })}
+      {Array.from({ length: nSlices }, (_, idx) => {
+        const xBase = pad.left + idx * groupW + 1.5;
+        return (
+          <g key={idx}>
+            {series.map((s, sIdx) => {
+              const w = s.weights[idx] ?? 0;
+              const y = sy(w);
+              const h = Math.max(0, pad.top + ih - y);
+              return (
+                <rect
+                  key={s.key}
+                  x={xBase + sIdx * barW}
+                  y={y}
+                  width={barW - 0.4}
+                  height={h}
+                  fill={s.color}
+                  opacity={s.key === "qr_hawkes_ssm" ? 0.92 : 0.72}
+                  rx={0.6}
+                />
+              );
+            })}
+            {(idx === 0 || idx === 4 || idx === 9 || idx === 14 || idx === nSlices - 1) && (
+              <text
+                x={xBase + (groupW - 3) / 2}
+                y={height - pad.bottom + 13}
+                textAnchor="middle"
+                className="axis-tick"
+              >
+                {idx + 1}
+              </text>
+            )}
+          </g>
+        );
+      })}
+      <text x={pad.left + iw / 2} y={height - 5} textAnchor="middle" className="axis-label">
+        Execution slice (1..{nSlices}) — normalized child-order weight w_i
+      </text>
+      <g transform={`translate(${pad.left + 6}, 12)`}>
+        {series.map((s, idx) => (
+          <g key={s.key} transform={`translate(${idx * 138}, 0)`}>
+            <rect x={0} y={-7} width={9} height={6} fill={s.color} rx={1} />
+            <text x={13} y={-1} className="legend-text">
+              {s.label}
+            </text>
+          </g>
+        ))}
+      </g>
+    </svg>
+  );
+}
+
