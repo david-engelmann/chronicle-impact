@@ -35,7 +35,7 @@ jobs:
           uv pip install --system maturin twine
           maturin build --release --out dist
           twine check dist/*
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: wheels-${{ matrix.target }}
           path: dist/*.whl
@@ -66,7 +66,7 @@ jobs:
           pnpm --dir web install
           pnpm --dir web build
           tar -czf dist/chronicle-impact-web-${{ github.ref_name }}.tar.gz -C web/dist .
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: sdist-and-web
           path: dist/*
