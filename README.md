@@ -3,7 +3,9 @@
 [![CI](https://github.com/david-engelmann/chronicle-impact/actions/workflows/ci.yml/badge.svg)](https://github.com/david-engelmann/chronicle-impact/actions/workflows/ci.yml)
 [![Live Demo](https://img.shields.io/badge/demo-GitHub%20Pages-0ea5e9.svg)](https://david-engelmann.github.io/chronicle-impact/)
 [![crates.io chronicle-mbo-ingest](https://img.shields.io/crates/v/chronicle-mbo-ingest.svg?label=chronicle-mbo-ingest)](https://crates.io/crates/chronicle-mbo-ingest)
+[![docs.rs chronicle-mbo-ingest](https://docs.rs/chronicle-mbo-ingest/badge.svg)](https://docs.rs/chronicle-mbo-ingest)
 [![crates.io chronicle-twin-sim](https://img.shields.io/crates/v/chronicle-twin-sim.svg?label=chronicle-twin-sim)](https://crates.io/crates/chronicle-twin-sim)
+[![docs.rs chronicle-twin-sim](https://docs.rs/chronicle-twin-sim/badge.svg)](https://docs.rs/chronicle-twin-sim)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 [![Version](https://img.shields.io/badge/version-0.1.1-0ea5e9.svg)](CHANGELOG.md)
 
@@ -132,6 +134,8 @@ Reproduce: `cargo run --release -p chronicle-twin-sim --example bench_twin_stepp
 - [docs/DEVIATIONS.md](docs/DEVIATIONS.md) — Pin verification notes and platform deviations
 
 ## Citation
+
+Machine-readable citation metadata is available in [CITATION.cff](CITATION.cff).
 
 ```bibtex
 @software{engelmann2026chronicle_impact,

@@ -1,0 +1,49 @@
+cff-version: 1.2.0
+message: "If you use chronicle-impact in your research, please cite it using this metadata."
+title: "chronicle-impact: Counterfactual Level-3 Limit Order Book Market-Impact World Model and Sim-to-Truth Execution Policy Regret Arena"
+type: software
+version: "0.1.1"
+date-released: "2026-12-22"
+license: Apache-2.0
+repository-code: "https://github.com/david-engelmann/chronicle-impact"
+url: "https://david-engelmann.github.io/chronicle-impact/"
+authors:
+  - family-names: Engelmann
+    given-names: David
+keywords:
+  - limit-order-book
+  - market-impact
+  - state-space-model
+  - hawkes-process
+  - optimal-execution
+  - microstructure
+  - rust
+  - pyo3
+  - apache-arrow
+references:
+  - type: conference-paper
+    title: "LOB-Impact Benchmark: Emergent Market Impact in Generative Limit Order Book Models"
+    authors:
+      - family-names: Nigmatulin
+        given-names: George
+      - family-names: Mohl
+        given-names: Valentin
+      - family-names: Frey
+        given-names: Sascha
+      - family-names: Li
+        given-names: Kang
+      - family-names: Marti-Shahandeh
+        given-names: Aramis
+      - family-names: Cucuringu
+        given-names: Mihai
+      - family-names: Calinescu
+        given-names: Anisoara
+      - family-names: Foerster
+        given-names: Jakob
+      - family-names: Zohren
+        given-names: Stefan
+    collection-title: "Proceedings of the 7th ACM International Conference on AI in Finance (ICAIF 2026)"
+    year: 2026
+    identifiers:
+      - type: other
+        value: "arXiv:2610.27100"
