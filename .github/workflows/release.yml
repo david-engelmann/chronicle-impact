@@ -115,7 +115,7 @@ jobs:
   # and sets Actions variable ENABLE_PYPI_PUBLISH=true.
   publish-pypi:
     needs: [build-wheels, build-sdist-and-web]
-    if: startsWith(github.ref, 'refs/tags/v') && vars.ENABLE_PYPI_PUBLISH == 'true'
+    if: (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch') && vars.ENABLE_PYPI_PUBLISH == 'true'
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
