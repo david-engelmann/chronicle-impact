@@ -8,7 +8,7 @@ describe("web report fixture", () => {
     const raw = readFileSync(resolve(__dirname, "../public/data/report.json"), "utf8");
     const report = JSON.parse(raw) as ChronicleReport;
     expect(report.schema_version).toBe("chronicle.report.v1");
-    expect(report.package_version).toBe("0.1.1");
+    expect(report.package_version).toBe("0.2.0");
     expect(report.arrow_schema).toBe("chronicle.twin_path.v1");
     expect(report.eval_days).toBeGreaterThanOrEqual(20);
     const qr = report.icaif26_comparison.find((r) => r.model === "qr_hawkes_ssm");

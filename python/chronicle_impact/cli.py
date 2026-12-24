@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
@@ -16,9 +17,15 @@ from chronicle_impact.icaif26 import (
     simulate_twin_path_table,
 )
 from chronicle_impact.models.baselines import QR_HAWKES_SSM, SHORT_CONTEXT_SSM, STATIC_REPLAY
-from chronicle_impact.proofmark_compat import discover_local_proofmark_certs
+from chronicle_impact.proofmark_compat import (
+    EXPECTED_KERNELS,
+    CertificateVerificationError,
+    discover_local_proofmark_certs,
+    verify_discovered_proofmark_certs,
+)
 from chronicle_impact.shortfall_arena import compute_regret_matrix
 from chronicle_impact.toxicity_hazard import compute_toxicity_survival_report
+from chronicle_impact.train import train_qr_hawkes_ssm
 
 
 def _native_status() -> dict[str, Any]:
@@ -92,7 +99,7 @@ def _build_full_report(*, eval_days: int, seed: int) -> dict[str, Any]:
 
 def _cmd_info(args: argparse.Namespace) -> int:
     certs = {k: str(v) for k, v in discover_local_proofmark_certs().items()}
-    payload = {
+    payload: dict[str, Any] = {
         "package": "chronicle-impact",
         "version": __version__,
         "arrow_schema": SCHEMA_NAME,
@@ -100,11 +107,50 @@ def _cmd_info(args: argparse.Namespace) -> int:
         "discovered_proofmark_certs": certs,
         "gpu_validation": "pending Databricks validation",
     }
-    if args.strict_certs and len(certs) < 2:
-        print(json.dumps(payload, indent=2), file=sys.stderr)
-        print("strict-certs: sibling proofmark certificates not found", file=sys.stderr)
-        return 1
+    if args.strict_certs or args.paranoid:
+        try:
+            verified = verify_discovered_proofmark_certs(paranoid=args.paranoid)
+        except CertificateVerificationError as exc:
+            payload["verification_error"] = str(exc)
+            print(json.dumps(payload, indent=2), file=sys.stderr)
+            return 1
+        payload["verified_certs"] = {
+            k: {
+                "schema_version": c.schema_version,
+                "tree_topology": c.tree_topology,
+                "tree_depth": c.tree_depth,
+                "sm_target": c.sm_target,
+                "obligations_passed": list(c.obligations_passed),
+                "axioms_used": list(c.axioms_used),
+                "payload_jcs_sha256": c.payload_jcs_sha256,
+            }
+            for k, c in verified.items()
+        }
+        if len(verified) < len(EXPECTED_KERNELS):
+            print(json.dumps(payload, indent=2), file=sys.stderr)
+            print("strict-certs: sibling proofmark certificates not found", file=sys.stderr)
+            return 1
     print(json.dumps(payload, indent=2))
+    return 0
+
+
+def _cmd_train(args: argparse.Namespace) -> int:
+    _, summary = train_qr_hawkes_ssm(
+        steps=args.steps,
+        batch_size=args.batch_size,
+        seq_len=args.seq_len,
+        lr=args.lr,
+        seed=args.seed,
+        device=args.device,
+        checkpoint_path=args.checkpoint,
+    )
+    text = json.dumps(asdict(summary), indent=2)
+    if args.out:
+        out_path = Path(args.out)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(text + "\n", encoding="utf-8")
+    else:
+        print(text)
     return 0
 
 
@@ -179,7 +225,19 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_info = sub.add_parser("info", help="Print package, native extension, and cert status")
     p_info.add_argument("--strict-certs", action="store_true")
+    p_info.add_argument("--paranoid", action="store_true")
     p_info.set_defaults(func=_cmd_info)
+
+    p_train = sub.add_parser("train", help="Train QRHawkesSSM on synthetic L3 LOB sequences")
+    p_train.add_argument("--steps", type=int, default=25)
+    p_train.add_argument("--batch-size", type=int, default=8)
+    p_train.add_argument("--seq-len", type=int, default=32)
+    p_train.add_argument("--lr", type=float, default=3e-3)
+    p_train.add_argument("--seed", type=int, default=20261222)
+    p_train.add_argument("--device", type=str, default="cpu")
+    p_train.add_argument("--checkpoint", type=str, default=None)
+    p_train.add_argument("--out", type=str, default=None)
+    p_train.set_defaults(func=_cmd_train)
 
     p_bench = sub.add_parser("benchmark", help="Run ICAIF '26 C1..C5 claim ladder")
     p_bench.add_argument(

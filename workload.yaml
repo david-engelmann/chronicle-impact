@@ -3,7 +3,7 @@
 # All H100/A10 metrics remain labeled "pending Databricks validation" until executed.
 
 name: chronicle-impact-h100-bench
-version: "0.1.1"
+version: "0.2.0"
 status: pending_manual_approval
 
 compute:
@@ -22,11 +22,20 @@ storage:
   volume_source: /Volumes/main/chronicle_impact/mbo_shards
   local_stage_dir: /tmp/chronicle_nvme
   stage_command: "mkdir -p /tmp/chronicle_nvme && rsync -a --info=progress2 /Volumes/main/chronicle_impact/mbo_shards/ /tmp/chronicle_nvme/"
-  output_volume: /Volumes/main/chronicle_impact/results/v0.1.1
+  output_volume: /Volumes/main/chronicle_impact/results/v0.2.0
 
 pipeline:
   - name: verify_local_package
-    command: "python3 -m chronicle_impact.cli info --strict-certs"
+    command: "python3 -m chronicle_impact.cli info --strict-certs --paranoid"
+  - name: train_qr_hawkes_ssm
+    command: >
+      python3 -m chronicle_impact.cli train
+      --steps 200
+      --batch-size 32
+      --seq-len 128
+      --device cuda
+      --checkpoint /tmp/chronicle_nvme/qr_hawkes_ssm.pt
+      --out /tmp/chronicle_nvme/train_summary.json
   - name: calibrate_qr_hawkes_ssm
     command: >
       python3 -m chronicle_impact.cli benchmark
@@ -42,7 +51,7 @@ pipeline:
       --seed 20261222
       --out /tmp/chronicle_nvme/twin_paths.arrow
   - name: archive_results
-    command: "cp /tmp/chronicle_nvme/icaif26_report.json /tmp/chronicle_nvme/twin_paths.arrow /Volumes/main/chronicle_impact/results/v0.1.1/"
+    command: "cp /tmp/chronicle_nvme/train_summary.json /tmp/chronicle_nvme/qr_hawkes_ssm.pt /tmp/chronicle_nvme/icaif26_report.json /tmp/chronicle_nvme/twin_paths.arrow /Volumes/main/chronicle_impact/results/v0.2.0/"
 
 guardrails:
   require_local_gate_verified: true

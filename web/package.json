@@ -1,6 +1,6 @@
 {
   "name": "chronicle-impact-web",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "private": true,
   "description": "Interactive dashboard for chronicle-impact: ICAIF '26 C1..C5 diagnostics, 3-arm twin paths, Policy Regret Matrix, and competing-risks toxicity survival.",
   "license": "Apache-2.0",

@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use chronicle-impact in your research, please cite it using this metadata."
 title: "chronicle-impact: Counterfactual Level-3 Limit Order Book Market-Impact World Model and Sim-to-Truth Execution Policy Regret Arena"
 type: software
-version: "0.1.1"
-date-released: "2026-12-22"
+version: "0.2.0"
+date-released: "2026-12-24"
 license: Apache-2.0
 repository-code: "https://github.com/david-engelmann/chronicle-impact"
 url: "https://david-engelmann.github.io/chronicle-impact/"

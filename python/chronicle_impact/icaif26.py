@@ -508,8 +508,29 @@ def simulate_twin_path_table(
     child_qty: int = 50,
     start_ts_ns: int = 1_766_413_800_000_000_000,
     tick_1e9: int = 10_000_000,
+    use_native: bool = True,
+    wire_latency_ns: int = 2_500_000,
 ) -> pa.Table:
-    """Generate a coupled 3-arm ``chronicle.twin_path.v1`` Arrow table (Python fallback)."""
+    """Generate a coupled 3-arm ``chronicle.twin_path.v1`` Arrow table.
+
+    Uses the zero-copy Rust PyO3/``pyo3-arrow`` extension when available and
+    ``use_native=True``; otherwise falls back to the deterministic pure-Python stepper.
+    """
+    if use_native:
+        try:
+            from chronicle_impact import _native  # type: ignore[attr-defined]
+        except ImportError:
+            _native = None
+        if _native is not None:
+            batch = _native.run_twin_rollout_arrow(
+                n_steps=n_steps,
+                seed=seed,
+                wire_latency_ns=wire_latency_ns,
+                child_slice_qty=child_qty,
+            )
+            tbl = pa.Table.from_batches([pa.record_batch(batch)])
+            return tbl.replace_schema_metadata(TWIN_PATH_SCHEMA.metadata)
+
     rng = SplitMix64(seed)
     mid_free = 100_000_000_000
     eff_px = mid_free

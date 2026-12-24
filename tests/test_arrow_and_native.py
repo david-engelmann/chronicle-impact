@@ -11,6 +11,7 @@ import torch
 
 from chronicle_impact.arrow_schema import (
     SCHEMA_NAME,
+    TWIN_PATH_SCHEMA,
     read_twin_path_ipc,
     table_to_ipc_bytes,
     validate_twin_path_table,
@@ -19,6 +20,8 @@ from chronicle_impact.arrow_schema import (
 from chronicle_impact.icaif26 import simulate_twin_path_table
 from chronicle_impact.proofmark_compat import (
     CertificateVerificationError,
+    canonicalize_json,
+    discover_local_proofmark_certs,
     rolling_lob_ofi_imbalance,
     sha256_bytes,
     verify_certificate_file,
@@ -95,3 +98,119 @@ def test_native_pyo3_arrow_extension_roundtrip(tmp_path: Path) -> None:
     summary = json.loads(native.summarize_dbn_zst_json(str(dbn_path)))
     assert summary["event_count"] == 40
     assert summary["min_ts_in_delta_ns"] >= 12_000
+
+
+def _make_nested_cert_v1() -> dict:
+    witness = {"b": 37, "m": 129, "n": 257, "k": 513, "tp_degree": 2, "block_dim_x": 128}
+    payload = {
+        "schema": "proofmark.cert.v1",
+        "kernel_id": "selective_ssm_associative_scan",
+        "source_hash": "a" * 64,
+        "ptx_sha256": "a" * 64,
+        "sm_target": "sm_90a",
+        "lean_theorem_digest": "b" * 64,
+        "precondition_witness": witness,
+        "precondition_witness_hash": sha256_bytes(canonicalize_json(witness).encode("utf-8")),
+        "tree_signature": "blelloch_bin_scan_d7",
+        "tree_depth": 7,
+        "fp_format": "fp32",
+        "error_bound_formula": "(1 + 2^-24)^7",
+        "obligations_passed": ["PO-01", "PO-02", "PO-03", "PO-04", "PO-05", "PO-06"],
+        "axioms_used": ["propext", "Classical.choice", "Quot.sound"],
+    }
+    return {
+        "payload": payload,
+        "payload_jcs_sha256": sha256_bytes(canonicalize_json(payload).encode("utf-8")),
+        "public_key_hex": "00" * 32,
+        "signature_hex": "00" * 64,
+    }
+
+
+def test_proofmark_cert_v1_envelope_and_fail_closed_checks(tmp_path: Path) -> None:
+    cert_path = tmp_path / "cert.proofmark.json"
+    cert = _make_nested_cert_v1()
+    cert_path.write_text(json.dumps(cert), encoding="utf-8")
+    parsed = verify_certificate_file(cert_path)
+    assert parsed.kernel_id == "selective_ssm_associative_scan"
+    assert parsed.tree_depth == 7
+    assert parsed.sm_target == "sm_90a"
+    assert "PO-06" in parsed.obligations_passed
+
+    # 1. Tampered payload_jcs_sha256 must fail closed.
+    bad_digest = _make_nested_cert_v1()
+    bad_digest["payload_jcs_sha256"] = "f" * 64
+    cert_path.write_text(json.dumps(bad_digest), encoding="utf-8")
+    with pytest.raises(CertificateVerificationError, match="digest mismatch"):
+        verify_certificate_file(cert_path)
+
+    # 2. Forbidden axiom (sorryAx) must fail closed.
+    bad_axiom = _make_nested_cert_v1()
+    bad_axiom["payload"]["axioms_used"].append("sorryAx")
+    bad_axiom["payload_jcs_sha256"] = sha256_bytes(
+        canonicalize_json(bad_axiom["payload"]).encode("utf-8")
+    )
+    cert_path.write_text(json.dumps(bad_axiom), encoding="utf-8")
+    with pytest.raises(CertificateVerificationError, match="forbidden axiom"):
+        verify_certificate_file(cert_path)
+
+    # 3. Missing PO-06 obligation must fail closed.
+    bad_po = _make_nested_cert_v1()
+    bad_po["payload"]["obligations_passed"].remove("PO-06")
+    bad_po["payload_jcs_sha256"] = sha256_bytes(
+        canonicalize_json(bad_po["payload"]).encode("utf-8")
+    )
+    cert_path.write_text(json.dumps(bad_po), encoding="utf-8")
+    with pytest.raises(CertificateVerificationError, match="missing required obligation"):
+        verify_certificate_file(cert_path)
+
+    # 4. Divisible vacuous precondition witness (b=32) must fail closed.
+    bad_w = _make_nested_cert_v1()
+    bad_w["payload"]["precondition_witness"]["b"] = 32
+    bad_w["payload"]["precondition_witness_hash"] = sha256_bytes(
+        canonicalize_json(bad_w["payload"]["precondition_witness"]).encode("utf-8")
+    )
+    bad_w["payload_jcs_sha256"] = sha256_bytes(
+        canonicalize_json(bad_w["payload"]).encode("utf-8")
+    )
+    cert_path.write_text(json.dumps(bad_w), encoding="utf-8")
+    with pytest.raises(CertificateVerificationError, match="non-vacuity"):
+        verify_certificate_file(cert_path)
+
+
+def test_sibling_proofmark_certs_verified_if_present() -> None:
+    found = discover_local_proofmark_certs()
+    if not found:
+        pytest.skip("sibling proofmark repo not present")
+    has_sig_verifier = False
+    try:
+        import proofmark_gpu._proofmark  # type: ignore[import-not-found]  # noqa: F401
+
+        has_sig_verifier = True
+    except ImportError:
+        try:
+            import cryptography.hazmat.primitives.asymmetric.ed25519  # noqa: F401
+
+            has_sig_verifier = True
+        except ImportError:
+            pass
+
+    for kernel_id, cert_path in found.items():
+        parsed = verify_certificate_file(cert_path, paranoid=has_sig_verifier)
+        assert parsed.kernel_id == kernel_id
+        assert parsed.certified is True
+        assert parsed.schema_version == "proofmark.cert.v1"
+
+
+def test_simulate_twin_path_native_and_python_schema_parity() -> None:
+    py_tbl = simulate_twin_path_table(n_steps=20, seed=20261222, use_native=False)
+    validate_twin_path_table(py_tbl)
+    assert py_tbl.num_rows == 60
+    assert py_tbl.schema.equals(TWIN_PATH_SCHEMA)
+    assert py_tbl.column("arm_id").to_pylist() == [0, 1, 2] * 20
+
+    pytest.importorskip("chronicle_impact._native")
+    rs_tbl = simulate_twin_path_table(n_steps=20, seed=20261222, use_native=True)
+    validate_twin_path_table(rs_tbl)
+    assert rs_tbl.num_rows == 60
+    assert rs_tbl.schema.equals(TWIN_PATH_SCHEMA)
+    assert rs_tbl.column("arm_id").to_pylist() == [0, 1, 2] * 20

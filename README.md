@@ -1,13 +1,14 @@
 # chronicle-impact
 
 [![CI](https://github.com/david-engelmann/chronicle-impact/actions/workflows/ci.yml/badge.svg)](https://github.com/david-engelmann/chronicle-impact/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/chronicle-impact.svg)](https://pypi.org/project/chronicle-impact/)
 [![Live Demo](https://img.shields.io/badge/demo-GitHub%20Pages-0ea5e9.svg)](https://david-engelmann.github.io/chronicle-impact/)
 [![crates.io chronicle-mbo-ingest](https://img.shields.io/crates/v/chronicle-mbo-ingest.svg?label=chronicle-mbo-ingest)](https://crates.io/crates/chronicle-mbo-ingest)
 [![docs.rs chronicle-mbo-ingest](https://docs.rs/chronicle-mbo-ingest/badge.svg)](https://docs.rs/chronicle-mbo-ingest)
 [![crates.io chronicle-twin-sim](https://img.shields.io/crates/v/chronicle-twin-sim.svg?label=chronicle-twin-sim)](https://crates.io/crates/chronicle-twin-sim)
 [![docs.rs chronicle-twin-sim](https://docs.rs/chronicle-twin-sim/badge.svg)](https://docs.rs/chronicle-twin-sim)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.1.1-0ea5e9.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.2.0-0ea5e9.svg)](CHANGELOG.md)
 
 **Counterfactual Level-3 Limit Order Book Market-Impact World Model & Sim-to-Truth Execution Policy Regret Arena.**
 
@@ -38,7 +39,19 @@ flowchart LR
     EVAL --> WEB
 ```
 
-## Quickstart (Fresh Clone)
+## Quickstart
+
+Install published packages directly:
+
+```bash
+# Python package (wheels for Linux manylinux x86_64 & macOS arm64, abi3-py311)
+pip install chronicle-impact
+
+# Rust crates
+cargo add chronicle-twin-sim chronicle-mbo-ingest
+```
+
+Or build and verify from a fresh clone:
 
 ```bash
 git clone https://github.com/david-engelmann/chronicle-impact.git
@@ -56,7 +69,9 @@ uv venv --python 3.12 .venv
 uv pip install --python .venv/bin/python maturin numpy scipy pyarrow torch pytest ruff hypothesis twine
 .venv/bin/maturin develop --release
 
-.venv/bin/chronicle-impact info
+.venv/bin/chronicle-impact info --strict-certs
+.venv/bin/chronicle-impact info --strict-certs --paranoid   # requires Ed25519 verifier (cryptography or proofmark_gpu._proofmark)
+.venv/bin/chronicle-impact train --steps 25 --checkpoint /tmp/qr_hawkes_ssm.pt --out /tmp/train_summary.json
 .venv/bin/chronicle-impact benchmark --days 25 --seed 20261222
 .venv/bin/chronicle-impact regret-matrix --days 25 --seed 20261222
 .venv/bin/chronicle-impact toxicity --seed 20261222
@@ -73,9 +88,10 @@ If Homebrew shadows rustup on macOS, prepend `export PATH="$HOME/.cargo/bin:$PAT
 | `chronicle-mbo-ingest` (sync `dbn 0.74`, `INV-05`, Arrow/Parquet) | Implemented & tested | Zero async deps (`tokio`/`reqwest`/`hyper` absent); `.dbn.zst` roundtrip tested |
 | `chronicle-twin-sim` (`chronicle-core 1.0.0`, 3-arm CRN, `INV-01`, `INV-03`, `INV-04`) | Implemented & tested | Counting `GlobalAlloc` proves `0` heap allocs across 200 coupled 3-arm steps |
 | `chronicle-py` (`PyO3 0.30.1` + `pyo3-arrow 0.21.0` PyCapsule) | Implemented & tested | `abi3-py311` native extension returning zero-copy `chronicle.twin_path.v1` |
-| `QRHawkesSSM` (`INV-02` bilateral equivariance, `K=12` Hawkes, `INV-03` mask) | Implemented & tested | Pure-PyTorch fixed binary-tree scan (`B`-invariant); `< 1e-5` fp32 parity |
-| `icaif26.py`, `shortfall_arena.py`, `toxicity_hazard.py` (`INV-06`) | Implemented & tested | Synthetic ground-truth fixtures, `D >= 20` day-clustered block bootstrap |
-| `proofmark_compat.py` (SHA-256 / Ed25519 cert verification) | Implemented (local fallback) | Live cross-repo cert consumption belongs to Wave 2 |
+| `QRHawkesSSM` (`INV-02` bilateral equivariance, `K=12` Hawkes, `INV-03` mask) | Implemented & tested | Pure-PyTorch fixed binary-tree scan (`B`-invariant); `< 1e-5` fp32 parity pre- & post-training (`train.py`) |
+| `icaif26.py`, `shortfall_arena.py`, `toxicity_hazard.py` (`INV-06`) | Implemented & tested | Native-first Arrow `PyCapsule` rollout (`use_native=True`), `D >= 20` day-clustered block bootstrap |
+| `proofmark_compat.py` (`proofmark.cert.v1` JCS / Ed25519 verifier) | Implemented & tested | Fail-closed RFC 8785 digest, axiom allowlist, `PO-01..PO-06`, non-vacuous witness & optional `--paranoid` Ed25519 |
+| Hypothesis property-based invariant suite (`test_properties.py`) | Implemented & tested | Randomized checks for `INV-02`, `INV-03`, `INV-05`, and Aalen-Johansen survival mass conservation |
 | `web/` React 19 interactive dashboard | Implemented & built | Deployed as static site (zero CDN deps) |
 | Triton CUDA associative scan on H100/A10 | Pending Databricks validation | Reference kernel seam staged in `models/ssm_scan.py`; CPU fallback tested |
 | Real Databento NASDAQ MBO `.dbn.zst` calibration | Pending Databricks validation | `workload.yaml` staged with `/Volumes` -> `/tmp` NVMe staging (`timeout <= 240m`) |

@@ -4,6 +4,15 @@ All notable changes to `chronicle-impact` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-12-24
+
+### Added
+- **Fail-closed `proofmark.cert.v1` verifier (`proofmark_compat.py`):** Supports the canonical nested `proofmark.cert.v1` envelope with RFC 8785 canonical JSON SHA-256 verification, Lean axiom allowlist (`propext`, `Classical.choice`, `Quot.sound`), `PO-01..PO-06` obligation enforcement, non-vacuous/non-divisible `precondition_witness` checks, and optional `--paranoid` Ed25519 verification via `proofmark_gpu._proofmark` or `cryptography`. Retains backward compatibility with legacy flat certificates.
+- **End-to-end `QRHawkesSSM` training loop (`train.py` & `cli.py train`):** Deterministic AdamW calibration on synthetic L3 LOB sequences verifying monotonic NLL reduction, post-training `INV-02` bilateral reflection equivariance (`< 1e-5` in fp32), and checkpoint save/load roundtrips (`chronicle.qr_hawkes_ssm.ckpt.v1`). Wired into `workload.yaml`.
+- **Native-first zero-copy `simulate_twin_path_table`:** Uses the Rust PyO3/`pyo3-arrow` `PyCapsule` stepper automatically when `_native` is installed (`use_native=True`), falling back seamlessly to the deterministic pure-Python stepper.
+- **Hypothesis property-based test suite (`tests/test_properties.py`):** Randomized checks for `INV-02` reflection equivariance, `INV-03` validity masking + Gumbel-Max exclusion, `INV-05` causal normalizer non-leakage, and Aalen-Johansen competing-risks survival mass conservation.
+- **README polish:** Added live PyPI badge, `pip install chronicle-impact` / `cargo add` quickstart, and CLI documentation for `train` and `info --paranoid`.
+
 ## [0.1.1] - 2026-12-22
 
 ### Added
