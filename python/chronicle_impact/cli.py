@@ -41,7 +41,9 @@ def _build_full_report(*, eval_days: int, seed: int) -> dict[str, Any]:
     ladder = compare_baseline_models(seed=seed, eval_days=eval_days)
     regret = compute_regret_matrix(eval_days=eval_days, seed=seed)
     toxicity = compute_toxicity_survival_report(seed=seed)
-    twin_table = simulate_twin_path_table(n_steps=96, seed=seed)
+    # Use the continuous pure-Python 3-arm fixture for the 96-step UI plot so all four
+    # curves (Free, Blind, Visible, Efficient) separate cleanly at sub-tick resolution.
+    twin_table = simulate_twin_path_table(n_steps=96, seed=seed, use_native=False)
     # Compact sample of 3-arm trajectories for web visualization.
     import pyarrow as pa
 
